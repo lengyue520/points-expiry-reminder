@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>积分到期提醒小工具</title>
+<style>
+body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#f4f6fb;margin:0;padding:32px 16px;color:#1f2430}
+.card{max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(20,30,60,.08)}
+h1{font-size:24px;margin:0 0 8px}
+p.sub{color:#5b6474;margin:0 0 20px}
+label{display:block;font-size:14px;margin:16px 0 6px;color:#3a4252}
+input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d5dae6;border-radius:8px;font-size:16px}
+button{width:100%;margin-top:22px;padding:12px;border:0;border-radius:8px;background:#c7000b;color:#fff;font-size:16px;cursor:pointer}
+#result{margin-top:22px;padding:16px;border-radius:10px;background:#f0f4ff;line-height:1.7;display:none}
+.warn{background:#fff4e5!important}.danger{background:#ffecec!important}.big{font-size:28px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>积分到期提醒小工具</h1>
+<p class="sub">输入当前积分和到期日期，立即算出剩余天数，并按 10 积分 = 1 元代金券的常见比例给出可兑换金额建议，避免积分过期清零。</p>
+<label for="points">当前积分</label>
+<input id="points" type="number" min="0" placeholder="例如 350">
+<label for="expiry">积分到期日期</label>
+<input id="expiry" type="date">
+<button id="calc" type="button">计算提醒</button>
+<div id="result" role="status"></div>
+</div>
+<script>
+var tiers=[500,200,100,50,20,10,5];
+function plan(points){var yuan=Math.floor(points/10),rest=yuan,out=[];tiers.forEach(function(t){var n=Math.floor(rest/t);if(n>0){out.push(n+' 张 '+t+' 元代金券');rest-=n*t;}});return{yuan:yuan,left:points-yuan*10,text:out.length?out.join('、'):'暂不足以兑换最小面额代金券'};}
+document.getElementById('calc').addEventListener('click',function(){var points=Number(document.getElementById('points').value);var expiry=document.getElementById('expiry').value;var box=document.getElementById('result');box.style.display='block';if(!expiry||isNaN(points)||points<0){box.className='danger';box.textContent='请填写有效的积分数量和到期日期。';return;}var today=new Date();today.setHours(0,0,0,0);var end=new Date(expiry+'T00:00:00');var days=Math.round((end-today)/86400000);var p=plan(points);box.className=days<0?'danger':(days<=30?'warn':'');var head=days<0?('积分已于 '+Math.abs(days)+' 天前到期'):('距离积分到期还有 <span class="big">'+days+'</span> 天');box.innerHTML=head+'<br>当前 '+points+' 积分，按 10 积分 = 1 元估算可兑换约 '+p.yuan+' 元代金券：'+p.text+'。'+(p.left>0?('兑换后预计剩余 '+p.left+' 积分。'):'')+(days>=0&&days<=30?'<br><strong>提醒：已进入到期前 30 天，请尽快兑换，避免清零。</strong>':'');});
+</script>
+</body>
+</html>
